@@ -75,7 +75,7 @@ export default async function MyAccountPage({
   ] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name, phone, account_type, created_at")
+      .select("full_name, phone, account_type, created_at, city, postal_code")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase
@@ -244,6 +244,8 @@ export default async function MyAccountPage({
                 email={email}
                 fullName={profile?.full_name ?? null}
                 phone={profile?.phone ?? null}
+                city={profile?.city ?? null}
+                postalCode={profile?.postal_code ?? null}
               />
             }
             plan={

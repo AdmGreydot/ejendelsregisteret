@@ -16,11 +16,15 @@ export function ProfileForm({
   email,
   fullName,
   phone,
+  postalCode,
+  city,
 }: {
   userId: string;
   email: string;
   fullName: string | null;
   phone: string | null;
+  postalCode: string | null;
+  city: string | null;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -43,6 +47,8 @@ export function ProfileForm({
       .update({
         full_name: String(form.get("navn") ?? "").trim() || null,
         phone: String(form.get("telefon") ?? "").trim() || null,
+        postal_code: String(form.get("postal_code") ?? "").trim() || null,
+        city: String(form.get("city") ?? "").trim() || null,
       })
       .eq("user_id", userId);
 
@@ -112,6 +118,37 @@ export function ProfileForm({
             disabled={pending}
             defaultValue={phone ?? ""}
             placeholder="+45 00 00 00 00"
+            className={fieldClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="profil-postnummer" className={labelClass}>
+            Postnummer
+          </label>
+          <input
+            id="profil-postnummer"
+            name="postal_code"
+            type="text"
+            autoComplete="postal-code"
+            disabled={pending}
+            defaultValue={postalCode ?? ""}
+            placeholder="8000"
+            className={fieldClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="profil-by" className={labelClass}>
+            By
+          </label>
+          <input
+            id="profil-by"
+            name="city"
+            type="text"
+            autoComplete="address-level2"
+            disabled={pending}
+            defaultValue={city ?? ""}
+            placeholder="Aarhus"
             className={fieldClass}
           />
         </div>
