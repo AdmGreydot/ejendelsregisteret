@@ -64,15 +64,13 @@ export function SerialSection({ audience }: { audience: Audience }) {
           <span className="mt-4 block h-0.5 w-12 bg-orange" />
 
           <h2 className="mt-6 font-display text-[42px] leading-[1.15] font-normal text-navy">
-            Alt med serienummer,
+            Alt om dine ejendele,
             <br />
             samlet <em className="font-accent text-orange">ét sted</em>
           </h2>
 
           <p className="mt-6 max-w-md text-[16px] leading-[1.75] text-body">
-            Telefonen, cyklen i kælderen, boremaskinen, kameraet og uret. Har
-            den et serienummer, hører den til her, og det tager to minutter pr.
-            ting. Sælger du den videre, følger ejerskabet med til køberen.
+            Telefonen, cyklen i kælderen, boremaskinen, kameraet og uret. Saml oplysninger, billeder og dokumentation om dine ejendele ét sted. Det tager kun to minutter pr. ting. Sælger du den videre, følger ejerskabet med til køberen.
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3">

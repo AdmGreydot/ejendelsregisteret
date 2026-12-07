@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { SearchX, TriangleAlert } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
-
-import { Navbar } from "../components/Navbar";
-import { MatchCard, type Match } from "../components/serienummer/MatchCard";
+import MatchCard from "../../components/search/MatchCard";
+import { Match } from "../../components/search/match";
 
 export const metadata: Metadata = {
   title: "Serienummer | Ejendelsregisteret",
@@ -12,21 +11,7 @@ export const metadata: Metadata = {
     "Slå et serienummer op og se om genstanden er registreret, savnet eller meldt stjålet. Brug det inden du køber brugt, eller hvis du har fundet noget.",
 };
 
-const USES = [
-  {
-    title: "Ungå hælervarer",
-    body: "Tjek altid serienummeret, inden du køber brugt. ",
-  },
 
-  {
-    title: "Når du har fundet noget",
-    body: "Tjek serienummeret, så kan du se ejeren. Er nummeret ikke registeret opret det fundne på hittegodscentralen.dk ",
-  },
-  {
-    title: "For politiet",
-    body: "Tjek serienummeret og se hvem ejeren er.",
-  },
-];
 
 /** Søg på serienummer */
 export default async function SerialLookupPage({
@@ -74,9 +59,6 @@ export default async function SerialLookupPage({
 
   return (
     <>
-      <Navbar />
-      <main className="flex-1 bg-mist">
-        <div className="mx-auto max-w-2xl px-6 py-8">
           <h1 className="font-display text-[32px] font-normal text-navy">
             Slå et serienummer op
           </h1>
@@ -112,7 +94,7 @@ export default async function SerialLookupPage({
             et serienummer.
           </p>
 
-          {query.length === 0 && (
+          {/*query.length === 0 && (
             <ol className="mt-10 grid gap-px overflow-hidden rounded-sm bg-line sm:grid-cols-3">
               {USES.map((use) => (
                 <li key={use.title} className="bg-white px-5 py-5">
@@ -125,7 +107,7 @@ export default async function SerialLookupPage({
                 </li>
               ))}
             </ol>
-          )}
+          )*/}
 
           {query.length > 0 && (
             <div className="mt-8">
@@ -190,8 +172,6 @@ export default async function SerialLookupPage({
               )}
             </div>
           )}
-        </div>
-      </main>
     </>
   );
 }

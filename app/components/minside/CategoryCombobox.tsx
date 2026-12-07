@@ -18,11 +18,13 @@ export function CategoryCombobox({
   value,
   onChange,
   disabled,
+  allowCreate = true,
 }: {
   categories: Category[];
   value: string;
   onChange: (value: string) => void;
   disabled: boolean;
+  allowCreate?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -39,7 +41,7 @@ export function CategoryCombobox({
   );
 
   const exactMatch = categories.some((c) => c.name.toLowerCase() === query);
-  const canCreate = query !== "" && !exactMatch;
+  const canCreate = allowCreate && query !== "" && !exactMatch;
   const optionCount = matches.length + (canCreate ? 1 : 0);
 
   useEffect(() => {

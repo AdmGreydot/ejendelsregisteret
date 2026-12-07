@@ -51,6 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <AudienceProvider initial={audience}>
           {children}
           <Footer />
+          <div id="lightbox"></div>
         </AudienceProvider>
       </body>
     </html>

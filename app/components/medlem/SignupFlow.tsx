@@ -189,6 +189,8 @@ export function SignupFlow({
       options: {
         data: {
           full_name: String(form.get("navn")),
+          postal_code: String(form.get("postal_code") ?? ""),
+          city: String(form.get("city") ?? ""),
           account_type: planId === "erhverv" ? "business" : "private",
           // Waives the setup fee when they upgrade. See create-checkout.
           ...(free ? { signup: FREE_SIGNUP } : {}),
@@ -469,7 +471,36 @@ export function SignupFlow({
                   </div>
                 </>
               )}
+              <div>
+                <label htmlFor="flow-postnummer" className={labelClass}>
+                  Postnummer
+                </label>
+                <input
+                  id="flow-postnummer"
+                  name="postal_code"
+                  required
+                  disabled={pending}
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                  placeholder="8000"
+                  className={fieldClass}
+                />
+              </div>
 
+              <div>
+                <label htmlFor="flow-by" className={labelClass}>
+                  By
+                </label>
+                <input
+                  id="flow-by"
+                  name="city"
+                  required
+                  disabled={pending}
+                  autoComplete="address-level2"
+                  placeholder="Aarhus"
+                  className={fieldClass}
+                />
+              </div>
               <div>
                 <label htmlFor="flow-email" className={labelClass}>
                   E-mailadresse

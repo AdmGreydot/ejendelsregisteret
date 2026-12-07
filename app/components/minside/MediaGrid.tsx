@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { userMessage } from "@/lib/errors";
 import { HEIC_ACCEPT, toUploadable } from "@/lib/heic";
+import ImageGallery from "../search/ImageGallery";
 
 const MAX_IMAGES = 6;
 const MAX_DOCUMENTS = 4;
@@ -207,65 +208,73 @@ export function MediaGrid({
           </span>
         </p>
 
-        <ul className="mt-2 flex flex-wrap gap-3">
-          {images.map((img, i) => (
-            <li key={img.path} className={TILE}>
-              <Image
-                src={img.url}
-                alt={`Billede ${i + 1}`}
-                fill
-                sizes="112px"
-                className="object-cover"
-              />
-              {editable && (
-                <RemoveButton
+        {!editable && (
+          images.length === 0 ? (
+            <p className="mt-2 text-[13px] text-muted">Ingen billeder</p>
+          ) :
+          (<ImageGallery 
+            images={images} 
+            itemClasses={TILE} 
+            wrapClasses="mt-2 flex flex-wrap gap-3" />)    
+        ) 
+        }
+        {editable &&
+          <ul className="mt-2 flex flex-wrap gap-3">
+            
+            {images.map((img, i) => (
+              <li key={img.path} className={TILE}>
+                <Image
+                  src={img.url}
+                  alt={`Billede ${i + 1}`}
+                  fill
+                  sizes="112px"
+                  className="object-cover"
+                />
+                  <RemoveButton
+                    busy={busy}
+                    label={`Fjern billede ${i + 1}`}
+                    onClick={() =>
+                      removeFile(
+                        "item-images",
+                        "item_images",
+                        img.path,
+                        "Fjern billedet? Det kan ikke fortrydes.",
+                      )
+                    }
+                  />
+              </li>
+            ))}
+
+            {images.length < MAX_IMAGES && (
+              <li>
+                <AddTile
                   busy={busy}
-                  label={`Fjern billede ${i + 1}`}
-                  onClick={() =>
-                    removeFile(
+                  label="Tilføj billeder"
+                  onClick={() => imageInput.current?.click()}
+                />
+                <input
+                  ref={imageInput}
+                  type="file"
+                  accept={IMAGE_ACCEPT}
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    addFiles(
                       "item-images",
                       "item_images",
-                      img.path,
-                      "Fjern billedet? Det kan ikke fortrydes.",
-                    )
-                  }
+                      e.target.files,
+                      MAX_IMAGES - images.length,
+                      MAX_IMAGES,
+                      IMAGE_FORMATS,
+                    );
+                    e.target.value = "";
+                  }}
                 />
-              )}
-            </li>
-          ))}
+              </li>
+            )}
 
-          {editable && images.length < MAX_IMAGES && (
-            <li>
-              <AddTile
-                busy={busy}
-                label="Tilføj billeder"
-                onClick={() => imageInput.current?.click()}
-              />
-              <input
-                ref={imageInput}
-                type="file"
-                accept={IMAGE_ACCEPT}
-                multiple
-                className="sr-only"
-                onChange={(e) => {
-                  addFiles(
-                    "item-images",
-                    "item_images",
-                    e.target.files,
-                    MAX_IMAGES - images.length,
-                    MAX_IMAGES,
-                    IMAGE_FORMATS,
-                  );
-                  e.target.value = "";
-                }}
-              />
-            </li>
-          )}
-
-          {images.length === 0 && !editable && (
-            <li className="text-[13px] text-muted">Ingen billeder</li>
-          )}
-        </ul>
+          </ul>
+        }
       </div>
 
       <div>

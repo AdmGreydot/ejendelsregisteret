@@ -166,7 +166,7 @@ export function FileDropzone({
               onClick={() => inputRef.current?.click()}
               className="font-semibold text-orange hover:text-orange-dark hover:underline disabled:opacity-60"
             >
-              klik for at vælge
+              klik for at vælge eller tage et foto
             </button>
           </p>
           <p className="mt-1 text-[13px] text-muted">

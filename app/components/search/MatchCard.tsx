@@ -2,17 +2,10 @@ import { CircleCheck, ShieldAlert, TriangleAlert } from "lucide-react";
 import Image from "next/image";
 
 import { ContactOwner } from "./ContactOwner";
+import { Match } from "./match";
+import ImageGallery from "./ImageGallery";
 
-export type Match = {
-  item_id: string;
-  name: string;
-  description: string | null;
-  status: "registered" | "lost" | "stolen";
-  brand: string | null;
-  category: string | null;
-  status_changed_at: string | null;
-  image_paths: string[];
-};
+
 
 const dk = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("da-DK", { dateStyle: "long" }) : "";
@@ -25,7 +18,7 @@ const dk = (iso: string | null) =>
  * cykel og en telefon — så siden viser dem alle og lader finderen
  * sammenligne mærke, kategori og billeder.
  */
-export function MatchCard({
+export default function MatchCard({
   match,
   imageUrls,
   query,
@@ -86,22 +79,7 @@ export function MatchCard({
       )}
 
       {imageUrls.length > 0 && (
-        <ul className="flex flex-wrap gap-3 border-t border-line px-6 py-5">
-          {imageUrls.map((url, i) => (
-            <li
-              key={url}
-              className="relative size-28 overflow-hidden rounded-sm bg-mist"
-            >
-              <Image
-                src={url}
-                alt={`${match.name} billede ${i + 1}`}
-                fill
-                sizes="112px"
-                className="object-cover"
-              />
-            </li>
-          ))}
-        </ul>
+        <ImageGallery images={imageUrls}/>
       )}
 
       <dl className="border-t border-line px-6 py-4 text-[14px]">

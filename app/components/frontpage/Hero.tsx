@@ -58,10 +58,10 @@ export function Hero({ plan }: { plan: Plan }) {
         <p className="mt-8  pt-5 text-[14px] text-white/60">
           Har du fundet noget?{" "}
           <Link
-            href="/serienummer"
+            href="/find-ejendele"
             className="font-semibold text-white underline underline-offset-4 hover:text-orange"
           >
-            Slå serienummeret op
+            Søg i registeret
           </Link>
         </p>
       </div>
