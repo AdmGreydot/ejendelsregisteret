@@ -7,9 +7,9 @@ import { Match } from "../../components/search/match";
 import ImageSearch from "@/app/components/search/ImageSearch";
 
 export const metadata: Metadata = {
-    title: "Find ejendele | Ejendelsregisteret",
+    title: "Find billeder | Ejendelsregisteret",
     description:
-      "Søg efter fundne ejendele blandt registrerede genstande. Filtrér efter kategori, søgeord og lokation for at finde det, du leder efter.",
+      "Søg efter fundne billeder blandt registrerede genstande. Filtrér efter kategori, søgeord og billede for at finde det, du leder efter.",
 };
 
 
@@ -74,7 +74,7 @@ export default async function FindEjendelePage({
   return (
     <>
           <h1 className="font-display text-[32px] font-normal text-navy">
-            Find ejendele
+            Find billeder
           </h1>
           <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-body">
             Find genstande ved at søge efter kategori, søgeord eller billede.

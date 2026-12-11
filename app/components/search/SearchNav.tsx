@@ -12,7 +12,7 @@ export default function SearchNav(){
                 isActivePath(pathname, "/find-ejendele")
                 ? "bg-orange text-white"
                 : "bg-white hover:bg-orange-dark hover:text-white"
-            }`}>Find ejendele</Link>
+            }`}>Find billeder</Link>
             <Link href="/serienummer" className={`py-2.5 px-8 rounded-r-4xl max-[380px]:px-3 ${
                 isActivePath(pathname, "/serienummer")
                 ? "bg-orange text-white"
