@@ -21,6 +21,7 @@ def health_check():
 
 
 @app.post("/embedding")
+@app.post("/api/embedding")
 async def create_embedding(file: UploadFile = File(...)):
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image")
