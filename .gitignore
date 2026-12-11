@@ -59,3 +59,21 @@ Thumbs.db
 # auto-genereret af `next dev` når det køres fra en agent
 AGENTS.md
 CLAUDE.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python cache and test files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+app/api/admin/

@@ -26,7 +26,9 @@ export default function SearchUses() {
   (searchParams.get("category") !== null &&
     searchParams.get("category") !== "");
 
-  if (hasSearchParams) return null;
+    const isImageSearch = searchParams.get("mode") === "image";
+
+    if (hasSearchParams || isImageSearch) return null;
 
   return (
     <ol className="mt-10 grid gap-px overflow-hidden rounded-sm bg-line sm:grid-cols-3">

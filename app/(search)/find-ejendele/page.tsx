@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { ArrowLeft, SearchX, TriangleAlert } from "lucide-react";
-
 import { createClient } from "@/lib/supabase/server";
 import SearchForm from "../../components/search/SearchForm";
 import Results from "../../components/search/Results";
-import MatchCard from "../../components/search/MatchCard";
-import Link from "next/link";
+
 import { Match } from "../../components/search/match";
+import ImageSearch from "@/app/components/search/ImageSearch";
 
 export const metadata: Metadata = {
     title: "Find ejendele | Ejendelsregisteret",
@@ -22,7 +20,6 @@ export default async function FindEjendelePage({
 
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const search_category = typeof params.category === "string" ? params.category : "";
-  const selectedItemId = typeof params.item === "string" ? params.item : "";
   //const location = typeof params.location === "string" ? params.location.trim() : "";
   const supabase = await createClient();
 
@@ -61,9 +58,7 @@ export default async function FindEjendelePage({
     // Alle træffere, ikke kun den første. Databasen sorterer stjålet og
     // savnet øverst, så det vigtigste står forrest.
     matches = (data as Match[] | null) ?? [];
-    selectedItem = matches.find(
-      (m) => m.item_id === selectedItemId
-    );
+
     imageUrls = Object.fromEntries(
       matches.map((m) => [
         m.item_id,
@@ -82,7 +77,7 @@ export default async function FindEjendelePage({
             Find ejendele
           </h1>
           <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-body">
-            Find genstande ved at søge efter kategori, søgeord eller lokation.
+            Find genstande ved at søge efter kategori, søgeord eller billede.
           </p>
 
           <SearchForm
@@ -90,10 +85,11 @@ export default async function FindEjendelePage({
             initialQuery={query}
             initialCategory={initialCategory}
           />
+          <ImageSearch />
 
-          <p className="mt-3 text-[13px] text-muted">
+          {/*<p className="mt-3 text-[13px] text-muted">
             Søg på navn, beskrivelse eller andre nøgleord for at finde den genstand, du leder efter.
-          </p>
+          </p>*/}
 
           {/*!hasSearchCriteria && (
             <ol className="mt-10 grid gap-px overflow-hidden rounded-sm bg-line sm:grid-cols-3">
@@ -110,60 +106,16 @@ export default async function FindEjendelePage({
             </ol>
           )*/}
 
-          {hasSearchCriteria && (
-            <div className="mt-8">
-              {lookupFailed ? (
-                <div className="rounded-sm border border-line bg-white p-8 text-center">
-                  <TriangleAlert
-                    className="mx-auto size-8 text-orange"
-                    strokeWidth={1.5}
-                  />
-                  <p className="mt-4 font-display text-[21px] text-navy">
-                    Vi kunne ikke slå op lige nu
-                  </p>
-                  <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-body">
-                    Der opstod en fejl under søgningen. Prøv igen om et øjeblik.
-                  </p>
-                </div>
-              ) : matches.length === 0 || (!!selectedItemId && !selectedItem) ? (
-                <div className="rounded-sm border border-line bg-white p-8 text-center">
-                  <SearchX
-                    className="mx-auto size-8 text-muted"
-                    strokeWidth={1.5}
-                  />
-                  <p className="mt-4 font-display text-[21px] text-navy">
-                    Ingen registreret ejendel
-                  </p>
-                  <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-body">
-                    Der blev ikke fundet nogen genstande, der matcher dine søgekriterier.
-                    Prøv at ændre din søgning.
-                  </p>
-                </div>
-              ) 
-              : selectedItem ? (
-                <>
-                  <Link
-                    href={`/find-ejendele?q=${encodeURIComponent(query)}&category=${search_category}`}
-                    className="mb-5 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-orange"
-                  >
-                    <ArrowLeft className="size-4" />
-                    Tilbage til alle resultater
-                  </Link>
-                  <MatchCard 
-                  match={selectedItem} 
-                  imageUrls={imageUrls[selectedItem.item_id] ?? []}
-                  query=''
-                  />
-                </>
-              )
-              : (
-                <div className="space-y-4">
-                  
-                  <Results  matches={matches} imageUrls={imageUrls}/>
-                </div>
-              )}
-            </div>
-          )}
+
+            <Results  
+            matches={matches}
+            imageUrls={imageUrls}
+            hasSearched={hasSearchCriteria}
+            query={query}
+            searchCategory={search_category}
+            error={lookupFailed}/>
+          
+          
     </>
   );
 }
