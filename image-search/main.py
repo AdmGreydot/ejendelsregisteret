@@ -1,8 +1,12 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Header
 from PIL import Image
 from transformers import AutoImageProcessor, AutoModel
 import torch
 import io
+import os
+import secrets
+
+
 
 app = FastAPI()
 
@@ -22,10 +26,18 @@ def health_check():
 
 @app.post("/embedding")
 @app.post("/api/embedding")
-async def create_embedding(file: UploadFile = File(...)):
-    if not file.content_type or not file.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="File must be an image")
+async def create_embedding(
+    file: UploadFile = File(...),
+    x_internal_api_key: str | None = Header(default=None),
+):
+    expected_key = os.getenv("EMBEDDING_API_SECRET")
 
+    if (
+        not expected_key
+        or not x_internal_api_key
+        or not secrets.compare_digest(x_internal_api_key, expected_key)
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized")
     try:
         contents = await file.read()
         image = Image.open(io.BytesIO(contents)).convert("RGB")

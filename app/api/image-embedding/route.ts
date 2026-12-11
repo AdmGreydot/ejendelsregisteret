@@ -84,10 +84,20 @@ export async function POST(request: Request) {
 
     const pythonFormData = new FormData();
     pythonFormData.append("file", file, file.name);
+    const embeddingSecret = process.env.EMBEDDING_API_SECRET;
 
+    if (!embeddingSecret) {
+      return NextResponse.json(
+        { error: "Embedding API secret is not configured" },
+        { status: 500 },
+      );
+    }
     const response = await fetch(
       `${pythonUrl.replace(/\/$/, "")}/embedding`,
       {
+        headers: {
+          "x-internal-api-key": embeddingSecret,
+        },
         method: "POST",
         body: pythonFormData,
         cache: "no-store",
