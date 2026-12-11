@@ -14,9 +14,20 @@ MODEL_NAME = "facebook/dinov2-base"
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
-processor = AutoImageProcessor.from_pretrained(MODEL_NAME)
-model = AutoModel.from_pretrained(MODEL_NAME).to(device)
+HF_TOKEN = os.getenv("HF_TOKEN")
+
+processor = AutoImageProcessor.from_pretrained(
+    MODEL_NAME,
+    token=HF_TOKEN,
+)
+
+model = AutoModel.from_pretrained(
+    MODEL_NAME,
+    token=HF_TOKEN,
+).to(device)
+
 model.eval()
+
 
 
 @app.get("/")

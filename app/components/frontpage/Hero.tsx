@@ -61,7 +61,7 @@ export function Hero({ plan }: { plan: Plan }) {
             href="/find-ejendele"
             className="font-semibold text-white underline underline-offset-4 hover:text-orange"
           >
-            Søg i registeret
+            Find billeder
           </Link>
         </p>
       </div>

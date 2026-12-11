@@ -78,7 +78,7 @@ export default function Results({matches, imageUrls, isSearching = false, hasSea
                 Ingen registreret ejendel
                 </p>
                 <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-body">
-                  {searchType === "image" ?"Der blev ikke fundet nogen genstande, der ligner billedet. Prøv med et andet billede.":" Der blev ikke fundet nogen genstande, der matcher dine søgekriterier. Prøv at ændre din søgning."}
+                  {searchType === "image" ?"Der blev ikke fundet nogen genstande, der ligner billedet. Prøv med et andet billede, eller søg efter genstanden med den almindelige søgefunktion.":" Der blev ikke fundet nogen genstande, der matcher dine søgekriterier. Prøv at ændre din søgning."}
                 </p>
           </div>
       );
