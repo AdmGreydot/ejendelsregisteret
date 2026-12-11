@@ -185,9 +185,35 @@ export function MediaGrid({
           );
           continue;
         }
-        await supabase
+        const { data: imageRecord, error: insertError } = await supabase
           .from(table)
-          .insert({ item_id: itemId, file_path: path, file_name: file.name });
+          .insert({
+            item_id: itemId,
+            file_path: path,
+            file_name: file.name,
+          })
+          .select("id")
+          .single();
+
+        if (insertError) {
+          setError(`"${file.name}" kunne ikke gemmes.`);
+          continue;
+        }
+
+        if (table === "item_images") {
+          const embeddingFormData = new FormData();
+          embeddingFormData.append("file", file);
+          embeddingFormData.append("imageId", imageRecord.id);
+
+          const response = await fetch("/api/image-embedding", {
+            method: "POST",
+            body: embeddingFormData,
+          });
+
+          if (!response.ok) {
+            setError(`Embedding kunne ikke genereres for "${file.name}".`);
+          }
+        }
       }
       if (files.length > room) {
         setError(`Kun ${room} fil(er) blev tilføjet. Grænsen er ${max}.`);

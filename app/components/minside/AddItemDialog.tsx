@@ -136,25 +136,56 @@ export function AddItemDialog({
 
       // Stien SKAL starte med brugerens uid — storage-policyerne kræver at
       // første mappe matcher auth.uid(), ellers afvises uploaden.
-      const upload = async (
-        bucket: string,
-        table: string,
-        files: File[],
-      ) => {
-        for (const file of files) {
-          const path = `${userId}/${item.id}/${Date.now()}-${safeName(file.name)}`;
-          const { error: uploadError } = await supabase.storage
-            .from(bucket)
-            .upload(path, file);
-          if (uploadError) throw uploadError;
-          await supabase
-            .from(table)
-            .insert({ item_id: item.id, file_path: path, file_name: file.name });
-        }
-      };
+      
+    const upload = async (
+      bucket: string,
+      table: string,
+      files: File[],
+      generateEmbedding = false,
+    ) => {
+      for (const file of files) {
+        const path = `${userId}/${item.id}/${Date.now()}-${safeName(file.name)}`;
 
-      await upload("item-images", "item_images", images);
-      await upload("item-documents", "item_documents", documents);
+        const { error: uploadError } = await supabase.storage
+          .from(bucket)
+          .upload(path, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: imageRecord, error: insertError } = await supabase
+          .from(table)
+          .insert({
+            item_id: item.id,
+            file_path: path,
+            file_name: file.name,
+          })
+          .select("id")
+          .single();
+
+        if (insertError) throw insertError;
+
+        if (generateEmbedding) {
+          const embeddingFormData = new FormData();
+          embeddingFormData.append("file", file);
+          embeddingFormData.append("imageId", imageRecord.id);
+
+          const response = await fetch("/api/image-embedding", {
+            method: "POST",
+            body: embeddingFormData,
+          });
+
+          if (!response.ok) {
+            const result = await response.json();
+            throw new Error(
+              result.error || "Could not generate image embedding",
+            );
+          }
+        }
+      }
+    };
+
+    await upload("item-images", "item_images", images, true);
+    await upload("item-documents", "item_documents", documents);
 
       dialogRef.current?.close();
       router.refresh();

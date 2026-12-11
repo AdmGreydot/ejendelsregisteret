@@ -43,6 +43,7 @@ export function CategoryCombobox({
   const exactMatch = categories.some((c) => c.name.toLowerCase() === query);
   const canCreate = allowCreate && query !== "" && !exactMatch;
   const optionCount = matches.length + (canCreate ? 1 : 0);
+  const placeholder = allowCreate ? "Vælg eller skriv en kategori":"Vælg eller søg efter en kategori";
 
   useEffect(() => {
     if (!open) return;
@@ -108,7 +109,7 @@ export function CategoryCombobox({
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        placeholder="Vælg eller skriv en kategori"
+        placeholder={placeholder}
         className="mt-2 h-11 w-full rounded-sm border border-line bg-white pr-10 pl-3.5 text-[15px] text-navy placeholder:text-muted focus:border-orange focus:outline-none focus:ring-1 focus:ring-orange disabled:opacity-60"
       />
 
@@ -173,6 +174,9 @@ export function CategoryCombobox({
           )}
         </ul>
       )}
+      {optionCount===0 && !canCreate && <p role="alert" className="absolute -bottom-5 left-0 text-left text-[12px] text-red-600">
+              Ingen kategori
+            </p>}
     </div>
   );
 }

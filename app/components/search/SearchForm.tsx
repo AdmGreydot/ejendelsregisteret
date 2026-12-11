@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+
 import { CategoryCombobox, type Category } from "../minside/CategoryCombobox";
 
 export default function SearchForm({
@@ -13,6 +14,37 @@ export default function SearchForm({
   initialCategory: string;
 }) {
   const [category, setCategory] = useState(initialCategory);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+const [isSearchingImage, setIsSearchingImage] = useState(false);
+
+const handleImageSearch = async (file: File) => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    setIsSearchingImage(true);
+
+    const response = await fetch("/api/image-search", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Image search failed");
+    }
+
+    console.log("Image search results:", data.results);
+
+  
+  } catch (error) {
+    console.error("Image search error:", error);
+  } finally {
+    setIsSearchingImage(false);
+  }
+};
+
 
   const selectedCategory = categories.find(
     (c) => c.name === category,
