@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const EMBEDDING_DIMENSIONS = 768;
+const SIMILARITY_THRESHOLD = 0.40;
 
 type ImageMatch = {
   image_id: string;
@@ -15,89 +16,27 @@ type ImageMatch = {
 
 export async function POST(request: Request) {
   try {
-    const formData = await request.formData();
-    const file = formData.get("file");
+    const body = await request.json();
+    const embedding = body.embedding;
 
-    if (!(file instanceof File)) {
-      return NextResponse.json(
-        { error: "Image file is required" },
-        { status: 400 },
-      );
-    }
-
-    if (!file.type.startsWith("image/")) {
-      return NextResponse.json(
-        { error: "File must be an image" },
-        { status: 400 },
-      );
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json(
-        { error: "Image must be smaller than 10 MB" },
-        { status: 400 },
-      );
-    }
-
-    const pythonUrl = process.env.IMAGE_SEARCH_API_URL;
-
-    if (!pythonUrl) {
-      return NextResponse.json(
-        { error: "Image search service URL is not configured" },
-        { status: 500 },
-      );
-    }
-
-    // Generate image embedding
-    const pythonFormData = new FormData();
-    pythonFormData.append("file", file, file.name);
-    const embeddingSecret = process.env.EMBEDDING_API_SECRET;
-
-    if (!embeddingSecret) {
-      return NextResponse.json(
-        { error: "Embedding API secret is not configured" },
-        { status: 500 },
-      );
-    }
-    const embeddingResponse = await fetch(
-      `${pythonUrl.replace(/\/$/, "")}/embedding`,
-      {
-        headers: {
-          "x-internal-api-key": embeddingSecret,
-        },
-        method: "POST",
-        body: pythonFormData,
-        cache: "no-store",
-      },
-    );
-
-    if (!embeddingResponse.ok) {
-      return NextResponse.json(
-        { error: "Could not generate image embedding" },
-        { status: 502 },
-      );
-    }
-
-    const embeddingResult = await embeddingResponse.json();
-    const embedding = embeddingResult.embedding;
-
+    // Kontrollér, om billedvektoren er gyldig
     if (
       !Array.isArray(embedding) ||
-      embedding.length !== 768 ||
+      embedding.length !== EMBEDDING_DIMENSIONS ||
       !embedding.every(
         (value: unknown) =>
           typeof value === "number" && Number.isFinite(value),
       )
     ) {
       return NextResponse.json(
-        { error: "Invalid embedding returned by image service" },
-        { status: 502 },
+        { error: "Ugyldig billedvektor" },
+        { status: 400 },
       );
     }
 
     const admin = createAdminClient();
 
-    // Search similar images
+    // Find lignende billeder ved hjælp af den eksisterende vektor
     const { data: matches, error: searchError } = await admin.rpc(
       "match_item_images",
       {
@@ -107,10 +46,10 @@ export async function POST(request: Request) {
     );
 
     if (searchError) {
-      console.error("Image search error:", searchError);
+      console.error("Fejl ved søgning efter lignende billeder:", searchError);
 
       return NextResponse.json(
-        { error: "Could not search for similar images" },
+        { error: "Kunne ikke søge efter lignende billeder" },
         { status: 500 },
       );
     }
@@ -124,15 +63,15 @@ export async function POST(request: Request) {
       });
     }
 
-    const SIMILARITY_THRESHOLD = 0.40;
-
-    const imageMatches: ImageMatch[] = (matches ?? []).filter(
-      (match: ImageMatch) => match.similarity >= SIMILARITY_THRESHOLD,
+    const imageMatches: ImageMatch[] = (
+      matches as ImageMatch[]
+    ).filter(
+      (match) => match.similarity >= SIMILARITY_THRESHOLD,
     );
 
     const uniqueItems = Array.from(
       imageMatches.reduce(
-        (map: Map<string, ImageMatch>, match: ImageMatch) => {
+        (map: Map<string, ImageMatch>, match) => {
           const existing = map.get(match.item_id);
 
           if (!existing || match.similarity > existing.similarity) {
@@ -147,7 +86,7 @@ export async function POST(request: Request) {
 
     const itemIds = uniqueItems.map((match) => match.item_id);
 
-    // Fetch item information
+    // Hent oplysninger om genstandene
     const { data: items, error: itemsError } = await admin
       .from("items")
       .select(
@@ -156,15 +95,15 @@ export async function POST(request: Request) {
       .in("id", itemIds);
 
     if (itemsError) {
-      console.error("Image search items error:", itemsError);
+      console.error("Fejl ved hentning af genstande:", itemsError);
 
       return NextResponse.json(
-        { error: "Could not load matching items" },
+        { error: "Kunne ikke hente de matchende genstande" },
         { status: 500 },
       );
     }
 
-    // Fetch category names
+    // Hent kategorinavne
     const categoryIds = [
       ...new Set(
         (items ?? [])
@@ -182,10 +121,10 @@ export async function POST(request: Request) {
         .in("id", categoryIds);
 
       if (categoriesError) {
-        console.error("Image search categories error:", categoriesError);
+        console.error("Fejl ved hentning af kategorier:", categoriesError);
 
         return NextResponse.json(
-          { error: "Could not load item categories" },
+          { error: "Kunne ikke hente genstandenes kategorier" },
           { status: 500 },
         );
       }
@@ -197,30 +136,24 @@ export async function POST(request: Request) {
       categories.map((category) => [category.id, category.name]),
     );
 
-    // Prepare image URLs for Results component
+    // Klargør billedadresser
     const imageUrls: Record<string, string[]> = {};
 
-    await Promise.all(
-      (items ?? []).map(async (item) => {
-        const itemImages = imageMatches.filter(
-          (match: ImageMatch) => match.item_id === item.id,
-        );
+    (items ?? []).forEach((item) => {
+      const itemImages = imageMatches.filter(
+        (match) => match.item_id === item.id,
+      );
 
-        const urls = itemImages.map((image: ImageMatch) => {
-          const { data } = admin.storage
-            .from("item-images")
-            .getPublicUrl(image.file_path);
-        
-          return data.publicUrl;
-        });
+      imageUrls[item.id] = itemImages.map((image) => {
+        const { data } = admin.storage
+          .from("item-images")
+          .getPublicUrl(image.file_path);
 
-        imageUrls[item.id] = urls.filter(
-          (url): url is string => url !== null,
-        );
-      }),
-    );
+        return data.publicUrl;
+      });
+    });
 
-    // Format results using the existing Match structure
+    // Klargør søgeresultaterne
     const results = uniqueItems
       .map((match) => {
         const item = items?.find(
@@ -237,9 +170,9 @@ export async function POST(request: Request) {
           brand: item.brand,
           category: categoryMap.get(item.category_id) ?? null,
           status_changed_at: item.status_changed_at,
-          image_paths: matches
-            .filter((image: ImageMatch) => image.item_id === item.id)
-            .map((image: ImageMatch) => image.file_path),
+          image_paths: imageMatches
+            .filter((image) => image.item_id === item.id)
+            .map((image) => image.file_path),
           similarity: match.similarity,
         };
       })
@@ -252,10 +185,10 @@ export async function POST(request: Request) {
       imageUrls,
     });
   } catch (error) {
-    console.error("Image search processing error:", error);
+    console.error("Fejl under billedsøgningen:", error);
 
     return NextResponse.json(
-      { error: "Image search failed" },
+      { error: "Billedsøgningen mislykkedes" },
       { status: 500 },
     );
   }

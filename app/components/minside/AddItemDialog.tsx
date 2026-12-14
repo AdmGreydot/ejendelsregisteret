@@ -14,6 +14,13 @@ import { FileDropzone } from "./FileDropzone";
 export type { Category };
 
 const MB = 1024 * 1024;
+type ImageDraft = {
+  id: string;
+  file: File;
+  embedding: number[] | null;
+  status: "processing" | "ready" | "error";
+  error?: string;
+};
 
 const fieldClass =
   "mt-2 w-full rounded-sm border border-line bg-white px-3.5 text-[15px] text-navy placeholder:text-muted focus:border-orange focus:outline-none focus:ring-1 focus:ring-orange disabled:opacity-60";
@@ -52,7 +59,7 @@ export function AddItemDialog({
 
   const [category, setCategory] = useState("");
   const [serials, setSerials] = useState<string[]>([""]);
-  const [images, setImages] = useState<File[]>([]);
+  const [images, setImages] = useState<ImageDraft[]>([]);
   const [documents, setDocuments] = useState<File[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,36 +83,117 @@ export function AddItemDialog({
     return name.replace(/[^a-zA-Z0-9._-]/g, "_");
   }
 
+  async function generateEmbedding(image: ImageDraft) {
+    try {
+      const formData = new FormData();
+      formData.append("file", image.file);
+  
+      const response = await fetch("/api/generate-image-embedding", {
+        method: "POST",
+        body: formData,
+      });
+  
+      const result = await response.json();
+  
+      if (!response.ok) {
+        throw new Error(result.error || "Embedding generation failed");
+      }
+  
+      setImages((current) =>
+        current.map((img) =>
+          img.id === image.id
+            ? {
+                ...img,
+                embedding: result.embedding,
+                status: "ready",
+                error: undefined,
+              }
+            : img,
+        ),
+      );
+    } catch (error) {
+      setImages((current) =>
+        current.map((img) =>
+          img.id === image.id
+            ? {
+                ...img,
+                status: "error",
+                error:
+                  error instanceof Error
+                    ? error.message
+                    : "Could not process image",
+              }
+            : img,
+        ),
+      );
+    }
+  }
+  function handleImagesChange(files: File[]) {
+    setImages((current) => {
+      const next = files.map((file) => {
+        const existing = current.find((img) => img.file === file);
+  
+        if (existing) return existing;
+  
+        const image: ImageDraft = {
+          id: crypto.randomUUID(),
+          file,
+          embedding: null,
+          status: "processing",
+        };
+  
+        queueMicrotask(() => generateEmbedding(image));
+  
+        return image;
+      });
+  
+      return next;
+    });
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+  
     if (savingRef.current) return;
+  
+    if (images.some((image) => image.status === "processing")) {
+      setError("Vent venligst, indtil alle billeder er behandlet.");
+      return;
+    }
+  
+    if (images.some((image) => image.status === "error" || !image.embedding)) {
+      setError("Et eller flere billeder kunne ikke behandles. Prøv igen.");
+      return;
+    }
+  
     savingRef.current = true;
     setPending(true);
     setError(null);
-
+  
     const form = new FormData(event.currentTarget);
     const supabase = createClient();
-
+  
     try {
-      // Databasen normaliserer og opretter kategorien hvis den ikke findes.
-      // Klienten sender rå tekst; trim, mellemrum og versaler håndteres i
-      // get_or_create_category, så to brugere ikke kan lave hver sin variant
-      // af samme navn samtidig.
+      // Opretter kategorien, hvis den ikke findes
       let categoryId: number | null = null;
+  
       if (category.trim() !== "") {
         const { data: id, error: categoryError } = await supabase.rpc(
           "get_or_create_category",
           { raw_name: category },
         );
+  
         if (categoryError) {
           setError(
             userMessage(categoryError, "Kategorien kunne ikke oprettes."),
           );
           return;
         }
+  
         categoryId = (id as number | null) ?? null;
       }
-
+  
+      // Opretter ejendelen
       const { data: item, error: itemError } = await supabase
         .from("items")
         .insert({
@@ -117,76 +205,77 @@ export function AddItemDialog({
         })
         .select("id")
         .single();
-
+  
       if (itemError || !item) {
         setError(
           userMessage(itemError, "Ejendelen kunne ikke oprettes. Prøv igen.", {
-            "42501": "Du skal have et aktivt medlemskab for at oprette ejendele. Tegn eller genoptag dit medlemskab under Profil.",
+            "42501":
+              "Du skal have et aktivt medlemskab for at oprette ejendele. Tegn eller genoptag dit medlemskab under Profil.",
           }),
         );
         return;
       }
-
+  
+      // Gemmer serienumre
       const cleanSerials = serials.map((s) => s.trim()).filter(Boolean);
+  
       if (cleanSerials.length > 0) {
-        await supabase
+        const { error: serialError } = await supabase
           .from("item_serials")
-          .insert(cleanSerials.map((serial) => ({ item_id: item.id, serial })));
+          .insert(
+            cleanSerials.map((serial) => ({
+              item_id: item.id,
+              serial,
+            })),
+          );
+  
+        if (serialError) throw serialError;
       }
-
-      // Stien SKAL starte med brugerens uid — storage-policyerne kræver at
-      // første mappe matcher auth.uid(), ellers afvises uploaden.
-      
-    const upload = async (
-      bucket: string,
-      table: string,
-      files: File[],
-      generateEmbedding = false,
-    ) => {
-      for (const file of files) {
+  
+      // Upload af billeder med allerede genererede embeddings
+      for (const image of images) {
+        const file = image.file;
         const path = `${userId}/${item.id}/${Date.now()}-${safeName(file.name)}`;
-
+  
         const { error: uploadError } = await supabase.storage
-          .from(bucket)
+          .from("item-images")
           .upload(path, file);
-
+  
         if (uploadError) throw uploadError;
-
-        const { data: imageRecord, error: insertError } = await supabase
-          .from(table)
+  
+        const { error: insertError } = await supabase
+          .from("item_images")
           .insert({
             item_id: item.id,
             file_path: path,
             file_name: file.name,
-          })
-          .select("id")
-          .single();
-
-        if (insertError) throw insertError;
-
-        if (generateEmbedding) {
-          const embeddingFormData = new FormData();
-          embeddingFormData.append("file", file);
-          embeddingFormData.append("imageId", imageRecord.id);
-
-          const response = await fetch("/api/image-embedding", {
-            method: "POST",
-            body: embeddingFormData,
+            embedding: image.embedding,
           });
-
-          if (!response.ok) {
-            const result = await response.json();
-            throw new Error(
-              result.error || "Could not generate image embedding",
-            );
-          }
-        }
+  
+        if (insertError) throw insertError;
       }
-    };
-
-    await upload("item-images", "item_images", images, true);
-    await upload("item-documents", "item_documents", documents);
-
+  
+      // Upload af dokumenter
+      for (const file of documents) {
+        const path = `${userId}/${item.id}/${Date.now()}-${safeName(file.name)}`;
+  
+        const { error: uploadError } = await supabase.storage
+          .from("item-documents")
+          .upload(path, file);
+  
+        if (uploadError) throw uploadError;
+  
+        const { error: insertError } = await supabase
+          .from("item_documents")
+          .insert({
+            item_id: item.id,
+            file_path: path,
+            file_name: file.name,
+          });
+  
+        if (insertError) throw insertError;
+      }
+  
       dialogRef.current?.close();
       router.refresh();
     } catch (caught) {
@@ -370,9 +459,12 @@ export function AddItemDialog({
                   label="Træk billeder herind, eller"
                   hint="PNG, JPG, HEIC op til 10 MB · Maks 6 billeder"
                   icon="image"
-                  files={images}
-                  onChange={setImages}
+                  files={images.map((image) => image.file)}
+                  onChange={handleImagesChange}
                   disabled={pending}
+                  processingFiles={images
+                    .filter((image) => image.status === "processing")
+                    .map((image) => image.file)}
                 />
               </div>
             </div>

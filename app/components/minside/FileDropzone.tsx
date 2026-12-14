@@ -65,6 +65,7 @@ export function FileDropzone({
   files,
   onChange,
   disabled,
+  processingFiles
 }: {
   id: string;
   accept: string;
@@ -78,12 +79,14 @@ export function FileDropzone({
   files: File[];
   onChange: (files: File[]) => void;
   disabled: boolean;
+  processingFiles?:File[];
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [converting, setConverting] = useState(false);
   const busy = disabled || converting;
+  
 
   // HEIC is converted here rather than at upload, so the preview tile can
   // show it — browsers other than Safari cannot render HEIC.
@@ -186,7 +189,16 @@ export function FileDropzone({
               className={TILE}
             >
               {isImageFile(file.name) ? (
+                <div className="relative size-36 overflow-hidden rounded-sm">
                 <ImagePreview file={file} />
+              
+                {processingFiles?.includes(file) && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/35">
+                    <div className="size-9 animate-spin rounded-full border-[3px] border-white/40 border-t-white" />
+                  </div>
+                )}
+              </div>
+                
               ) : (
                 <DocumentPreview file={file} />
               )}
