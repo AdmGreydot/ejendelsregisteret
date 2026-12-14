@@ -169,7 +169,7 @@ export default function ImageSearch() {
       />
 
       
-    <div className="flex w-full items-center gap-6">
+    <div className="flex w-full items-center gap-6 max-[400px]:flex-col">
       {!selectedFile ? (
         <>
           <button

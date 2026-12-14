@@ -41,13 +41,13 @@ export function NavSearch({
 
   return (
     <form
-      action="/serienummer"
+      action="/find"
       onSubmit={handleSubmit}
       role="search"
       className={alwaysOpen ? "flex w-full" : "group flex"}
     >
       <label htmlFor="nav-soeg" className="sr-only">
-        Søg på serienummer
+        Søg efter genstand...
       </label>
 
       {/* Baggrunden toner ind sammen med bredden, så feltet ikke blot
@@ -64,7 +64,7 @@ export function NavSearch({
           type="search"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Søg på serienummer"
+          placeholder="Søg efter genstand..."
           className={`h-full bg-transparent text-[15px] text-navy transition-all duration-300 ease-out placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden ${
             alwaysOpen
               ? "w-full pl-3.5"

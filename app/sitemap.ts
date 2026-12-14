@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page("/", 1),
     page("/priser", 0.9),
-    page("/serienummer", 0.9),
+    page("/find", 0.9),
     page("/se-hvordan", 0.8),
     page("/bliv-medlem", 0.8),
     page("/kontakt", 0.6),
