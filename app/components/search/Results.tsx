@@ -6,14 +6,13 @@ import MatchCard from "./MatchCard";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
-export default function Results({matches, imageUrls, isSearching = false, hasSearched = true, error = false, query, searchCategory, searchType = "text"}: {
+export default function Results({matches, imageUrls, isSearching = false, hasSearched = true, error = false, query, searchType = "text"}: {
     matches: Match[];
     imageUrls: Record<string, string[]>;
     isSearching?: boolean;
     hasSearched?: boolean;
     error?: boolean;
     query?:string;
-    searchCategory?:string;
     searchType?: "text" | "image";
   }){
     
@@ -46,8 +45,8 @@ export default function Results({matches, imageUrls, isSearching = false, hasSea
     if (selectedItem) {
       const backUrl =
         searchType === "image"
-          ? "/find-ejendele?mode=image"
-          : `/find-ejendele?q=${encodeURIComponent(query ?? "")}&category=${searchCategory ?? ""}`;
+          ? "/find?mode=image"
+          : `/find?q=${encodeURIComponent(query ?? "")}`;
     
       return (
         <>
@@ -93,7 +92,7 @@ export default function Results({matches, imageUrls, isSearching = false, hasSea
               for at finde den genstand, du leder efter.
             </p>
         )}
-        <div className="grid grid-cols-2 gap-4 mt-6">
+        <div className="grid grid-cols-2 max-[400px]:grid-cols-1 gap-4 mt-6">
            {matches.map((m) => (
              <MatchCardMini
                key={m.item_id}
