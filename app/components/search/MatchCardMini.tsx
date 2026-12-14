@@ -71,7 +71,7 @@ export default function MatchCardMini({
                 src={imageUrls[0]}
                 alt={`${match.name} billede`}
                 fill
-                sizes="112px"
+                sizes="312px"
                 className="object-cover"
               />
           )}

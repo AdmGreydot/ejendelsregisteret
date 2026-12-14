@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
@@ -15,7 +14,7 @@ export async function POST(request: Request) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Du er ikke logget ind" },
         { status: 401 },
       );
     }
@@ -27,21 +26,21 @@ export async function POST(request: Request) {
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "Image file is required" },
+        { error: "Billedfilen mangler" },
         { status: 400 },
       );
     }
 
     if (!file.type.startsWith("image/")) {
       return NextResponse.json(
-        { error: "File must be an image" },
+        { error: "Filen skal være et billede" },
         { status: 400 },
       );
     }
 
     if (typeof imageId !== "string" || !imageId.trim()) {
       return NextResponse.json(
-        { error: "Image ID is required" },
+        { error: "Billedets ID mangler" },
         { status: 400 },
       );
     }
@@ -54,7 +53,7 @@ export async function POST(request: Request) {
 
     if (imageError || !image) {
       return NextResponse.json(
-        { error: "Image not found" },
+        { error: "Billedet blev ikke fundet" },
         { status: 404 },
       );
     }
@@ -68,7 +67,7 @@ export async function POST(request: Request) {
 
     if (itemError || !item) {
       return NextResponse.json(
-        { error: "Forbidden" },
+        { error: "Du har ikke adgang til dette billede" },
         { status: 403 },
       );
     }
@@ -77,21 +76,23 @@ export async function POST(request: Request) {
 
     if (!pythonUrl) {
       return NextResponse.json(
-        { error: "Image search service URL is not configured" },
+        { error: "Adressen til billedbehandlingstjenesten er ikke konfigureret" },
         { status: 500 },
       );
     }
 
     const pythonFormData = new FormData();
     pythonFormData.append("file", file, file.name);
+
     const embeddingSecret = process.env.EMBEDDING_API_SECRET;
 
     if (!embeddingSecret) {
       return NextResponse.json(
-        { error: "Embedding API secret is not configured" },
+        { error: "Adgangsnøglen til billedbehandlingstjenesten er ikke konfigureret" },
         { status: 500 },
       );
     }
+
     const response = await fetch(
       `${pythonUrl.replace(/\/$/, "")}/embedding`,
       {
@@ -106,7 +107,7 @@ export async function POST(request: Request) {
 
     if (!response.ok) {
       return NextResponse.json(
-        { error: "Could not generate image embedding" },
+        { error: "Kunne ikke generere billedets vektor" },
         { status: 502 },
       );
     }
@@ -124,15 +125,12 @@ export async function POST(request: Request) {
       )
     ) {
       return NextResponse.json(
-        { error: "Invalid embedding returned by image service" },
+        { error: "Billedbehandlingstjenesten returnerede en ugyldig vektor" },
         { status: 502 },
       );
     }
 
-
-    const admin = createAdminClient();
-
-    const { error: updateError } = await admin
+    const { error: updateError } = await supabase
       .from("item_images")
       .update({
         embedding: `[${embedding.join(",")}]`,
@@ -140,10 +138,10 @@ export async function POST(request: Request) {
       .eq("id", imageId);
 
     if (updateError) {
-      console.error("Embedding save error:", updateError);
+      console.error("Fejl ved lagring af billedets vektor:", updateError);
 
       return NextResponse.json(
-        { error: "Could not save image embedding" },
+        { error: "Kunne ikke gemme billedets vektor" },
         { status: 500 },
       );
     }
@@ -154,10 +152,10 @@ export async function POST(request: Request) {
       dimensions: embedding.length,
     });
   } catch (error) {
-    console.error("Image embedding error:", error);
+    console.error("Fejl under behandling af billedet:", error);
 
     return NextResponse.json(
-      { error: "Image embedding processing failed" },
+      { error: "Der opstod en fejl under behandlingen af billedet" },
       { status: 500 },
     );
   }
