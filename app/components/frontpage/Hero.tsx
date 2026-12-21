@@ -1,7 +1,9 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { vatLabel, type Plan } from "@/lib/plans";
+import { createClient } from "@/lib/supabase/server";
+
 
 const USPS = [
   "Klar til forsikringen",
@@ -9,7 +11,11 @@ const USPS = [
   "Overdrages ved salg",
 ];
 
-export function Hero({ plan }: { plan: Plan }) {
+export async function Hero({ plan }: { plan: Plan }) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
+
   return (
     <section className="photo-hero min-h-[60vh] flex flex-col justify-center">
       <div className="mx-auto max-w-3xl px-6 py-8 text-center">
@@ -39,19 +45,27 @@ export function Hero({ plan }: { plan: Plan }) {
           ))}
         </ul>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/se-hvordan"
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3"> 
+          {!signedIn ? <Link
+            href="/bliv-medlem"
             className="inline-flex h-12 items-center gap-2 rounded-sm bg-orange px-8 text-[16px] font-bold text-white transition-colors hover:bg-orange-dark"
           >
-            Se hvordan
-            <ArrowRight className="size-4" strokeWidth={2.5} />
-          </Link>
+            Opret konto
+          </Link> :
           <Link
-            href="/priser"
-            className="inline-flex h-12 items-center rounded-sm border border-white/40 px-8 text-[16px] font-medium text-white transition-colors hover:border-white hover:bg-white/10"
+            href={`/min-side`}
+            className="inline-flex h-12 items-center gap-2 rounded-sm bg-orange px-8 text-[16px] font-bold text-white transition-colors hover:bg-orange-dark"
           >
-            Se priser
+            <UserRound className="size-4" strokeWidth={1.75} />
+            <span>Min side</span>
+          </Link>
+          }
+          <Link
+            href="/se-hvordan"
+            className="inline-flex h-12 gap-2 items-center rounded-sm border border-white/40 px-8 text-[16px] font-medium text-white transition-colors hover:border-white hover:bg-white/10"
+          >
+            Se hvordan
+            <ArrowRight className="size-4" strokeWidth={1.5} />
           </Link>
         </div>
 

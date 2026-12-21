@@ -14,27 +14,32 @@ import { Navbar } from "../components/Navbar";
 import { ExampleCard } from "../components/howto/ExampleCard";
 import { EXAMPLES, LOOKUP_SCREENSHOT } from "../components/howto/examples";
 import { HowToPlanCard } from "../components/howto/HowToPlanCard";
+import RegistrationTips from "../components/howto/RegistrationTips";
 
 export const metadata: Metadata = {
   title: "Se hvordan du opretter dine ejendele | Ejendelsregisteret",
   description:
-    "Tag 2 til 4 billeder, fotografér serienummeret og registrér nummeret. Se eksempler med elværktøj, iPhone og computer.",
+    "Tag 3 til 5 billeder, fotografér serienummeret og registrér nummeret. Se eksempler med elværktøj, iPhone og computer.",
   alternates: { canonical: "/se-hvordan" },
 };
 
 const STEPS = [
   {
     icon: Camera,
-    title: "Tag 2 til 4 fotos",
-    body: "Af den ejendel du ønsker at oprette: hele tingen og de detaljer der gør den til din.",
+    title: "Tag 3 til 5 tydelige billeder",
+    body: "Af den ejendel, du vil registrere. Sørg for at få både helheden og de vigtige detaljer med.",
   },
   {
-    title: "Fotografér serienummeret",
+    title: "Dokumentér mærkater og særlige kendetegn",
     body: "Mærkat, typeskilt eller stempel. Tæt nok på til at nummeret kan læses.",
   },
   {
-    title: "Registrér kun nummeret",
-    body: "Kun selve serienummeret skal skrives ind. Ikke typenummer og andre tal.",
+    title: "Registrér de unikke numre",
+    body: (<ul className="ml-3 list-inside list-disc">
+      <li className="mb-2"><b>Serienummer:</b> Findes på elektronik, værktøj og maskiner – ofte let tilgængeligt ved at scanne produktets QR-kode.</li>
+      <li className="mb-2"><b>Stelnummer:</b> Bruges til cykler, biler og øvrige køretøjer.</li>
+      <li><b>IMEI-nummer:</b> Bruges til mobiltelefoner. (Tip: Tast <b>*#06#</b> på din telefon, så vises nummeret direkte på skærmen)</li>
+    </ul>),
   },
 ];
 
@@ -62,8 +67,7 @@ export default function SeeHowPage() {
                 <em className="font-accent text-orange">registrere</em>
               </h1>
               <p className="mt-5 max-w-xl text-[17px] leading-[1.7] text-white/75">
-                Tre ting, og ejendelen er klar til forsikringen, findbar hvis
-                den forsvinder, og klar til at blive overdraget når du sælger.
+                Når uheldet er ude, eller du skal bevise dit ejerskab, er det afgørende at have dokumentationen i orden. Med Ejendelsregisteret samler du billeder, kvitteringer og unikke kendetegn ét sted, så du altid er forberedt.
               </p>
 
               <ol className="mt-12 max-w-xl rounded-sm ">
@@ -82,9 +86,9 @@ export default function SeeHowPage() {
                     <p className="mt-5 font-display text-[20px] font-bold text-white">
                       {step.title}
                     </p>
-                    <p className="mt-1.5 text-[14.5px] leading-[1.65] text-white/65">
+                    <div className="mt-1.5 text-[14.5px] leading-[1.65] text-white/65">
                       {step.body}
-                    </p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -92,7 +96,8 @@ export default function SeeHowPage() {
             <HowToPlanCard />
           </div>
         </section>
-
+        
+        <RegistrationTips />
         {/* Examples */}
         <section className="bg-mist">
           <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 ">

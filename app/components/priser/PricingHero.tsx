@@ -92,7 +92,7 @@ export function PricingHero({
             pending={pending}
             status={status}
           />
-          <HowToShort audience={audience} />
+          {/*<HowToShort audience={audience} />*/}
         </div>
 
         {paysHere && (

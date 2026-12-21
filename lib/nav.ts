@@ -11,7 +11,6 @@
 export const SECTIONS = [
   { label: "Forside", href: "/" },
   { label: "Kontakt", href: "/kontakt" },
-  { label: "Søg i registret", href: "/find" },
   { label: "Priser", href: "/priser" },
 ] as const;
 
