@@ -49,6 +49,7 @@ export async function POST(request: Request) {
 
     const pythonFormData = new FormData();
     pythonFormData.append("file", file);
+    const start = performance.now();
 
     const pythonResponse = await fetch(
       `${apiUrl.replace(/\/$/, "")}/embedding`,
@@ -62,7 +63,14 @@ export async function POST(request: Request) {
         signal: AbortSignal.timeout(60_000),
       },
     );
-
+    
+    
+    console.log(
+      `PYTHON API FETCH TIME: ${(
+        (performance.now() - start) /
+        1000
+      ).toFixed(3)}s`
+    );
     if (!pythonResponse.ok) {
       const errorText = await pythonResponse.text();
 
