@@ -77,4 +77,3 @@ ENV/
 .coverage
 htmlcov/
 app/api/admin/
-image-search/dinov2-base.onnx
