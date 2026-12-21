@@ -5,6 +5,7 @@ import torch
 import io
 import os
 import secrets
+import time
 
 torch.set_num_threads(2)
 torch.set_num_interop_threads(1)
@@ -17,26 +18,43 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 
 HF_TOKEN = os.getenv("HF_TOKEN")
 
+# Model initialization timing
+model_start = time.perf_counter()
+
+print("MODEL INITIALIZATION START")
+
+start = time.perf_counter()
 processor = AutoImageProcessor.from_pretrained(
     MODEL_NAME,
     token=HF_TOKEN,
 )
+processor_load_time = time.perf_counter() - start
 
+print(f"PROCESSOR LOAD TIME: {processor_load_time:.3f}s")
+
+start = time.perf_counter()
 model = AutoModel.from_pretrained(
     MODEL_NAME,
     token=HF_TOKEN,
 ).to(device)
+model_load_time = time.perf_counter() - start
+
+print(f"MODEL LOAD TIME: {model_load_time:.3f}s")
 
 model.eval()
 
+total_model_load_time = time.perf_counter() - model_start
+
+print(
+    f"MODEL INITIALIZATION COMPLETE | "
+    f"total={total_model_load_time:.3f}s | "
+    f"device={device}"
+)
 
 
 @app.get("/")
 def health_check():
     return {"status": "ok"}
-
-
-import time
 
 @app.post("/embedding")
 @app.post("/api/embedding")
