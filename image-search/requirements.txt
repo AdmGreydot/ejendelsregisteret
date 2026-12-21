@@ -1,7 +1,6 @@
 fastapi
 uvicorn[standard]
 python-multipart
-torch
-torchvision
-transformers
 pillow
+numpy
+onnxruntime
