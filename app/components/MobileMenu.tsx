@@ -9,7 +9,7 @@ import { SECTIONS, isActivePath } from "@/lib/nav";
 
 import { AudienceSwitch } from "./AudienceSwitch";
 import { AuthMenu } from "./AuthMenu";
-import { NavSearch } from "./NavSearch";
+import { SearchBar } from "./SearchBar";
 
 /**
  * Navigationen på mobil.
@@ -99,7 +99,7 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="border-b border-white/15 px-5 py-4">
-          <NavSearch alwaysOpen />
+          <SearchBar alwaysOpen nav/>
         </div>
 
         <nav className="flex flex-col px-2 py-3">

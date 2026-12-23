@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { AudienceSwitch } from "./AudienceSwitch";
 import { MobileMenu } from "./MobileMenu";
-import { NavSearch } from "./NavSearch";
+import { SearchBar } from "./SearchBar";
 import { AuthMenu } from "./AuthMenu";
 import { SectionNav } from "./SectionNav";
 
@@ -76,7 +76,7 @@ export async function Navbar() {
           {/* Søgefeltet står altid åbent, højrestillet under login-knapperne.
               På telefon ligger det i skuffen. */}
           <div className="ml-auto w-64">
-            <NavSearch alwaysOpen />
+            <SearchBar alwaysOpen nav/>
           </div>
         </div>
       </div>

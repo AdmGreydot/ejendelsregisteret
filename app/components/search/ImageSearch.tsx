@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Search, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import Results from "./Results";
 import type { Match } from "./match";
 import { useRouter, usePathname } from "next/navigation";
@@ -77,6 +77,9 @@ export default function ImageSearch() {
       }
 
       setEmbedding(data.embedding);
+      setIsProcessing(false);
+
+      await handleSearch(data.embedding);
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -88,30 +91,28 @@ export default function ImageSearch() {
     }
   };
 
-  const handleSearch = async () => {
-    if (!embedding || isSearching) return;
-
+  const handleSearch = async (embeddingToSearch: number[]) => {
     try {
       setIsSearching(true);
       setError("");
       setResults([]);
       setImageUrls({});
-
+  
       const response = await fetch("/api/image-search", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ embedding }),
+        body: JSON.stringify({ embedding: embeddingToSearch }),
       });
-
+  
       const data: ImageSearchResponse & { error?: string } =
         await response.json();
-
+  
       if (!response.ok) {
         throw new Error(data.error || "Image search failed");
       }
-
+  
       setResults(data.results);
       setImageUrls(data.imageUrls);
     } catch (caught) {
@@ -222,12 +223,17 @@ export default function ImageSearch() {
               </p>
 
               {isProcessing && (
-                <p className="text-sm text-muted">Behandler billede...</p>
+                <p className="text-sm text-muted">
+                  Behandler billede...
+                </p>
               )}
 
-              {embedding && (
-                <p className="text-sm text-green-600">Billedet er klar</p>
+              {isSearching && (
+                <p className="text-sm text-muted">
+                  Søger efter lignende genstande...
+                </p>
               )}
+
 
               {!isProcessing && (
                 <button
@@ -241,18 +247,6 @@ export default function ImageSearch() {
               )}
             </div>
           </div>
-
-          {embedding && (
-            <button
-              type="button"
-              onClick={handleSearch}
-              disabled={isSearching}
-              className="ml-auto inline-flex h-12 shrink-0 items-center gap-2 rounded-md bg-orange px-8 text-sm font-medium text-white transition-colors hover:bg-orange-dark disabled:opacity-50"
-            >
-              <Search className="size-4" />
-              {isSearching ? "Søger..." : "Søg"}
-            </button>
-          )}
         </>
       )}
     </div>

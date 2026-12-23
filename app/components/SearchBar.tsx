@@ -13,12 +13,14 @@ import { useRef, useState } from "react";
  * Åbner også på fokus og på klik. Hover findes ikke på touch, og et felt der
  * kun kan nås med mus ville være usynligt på telefon.
  */
-export function NavSearch({
+export function SearchBar({
   /** I mobilmenuen giver udfoldning på hover ingen mening — der er plads,
    *  og hover findes ikke på touch. Så står feltet bare åbent. */
   alwaysOpen = false,
+  nav = false,
 }: {
   alwaysOpen?: boolean;
+  nav?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
@@ -52,7 +54,7 @@ export function NavSearch({
 
       {/* Baggrunden toner ind sammen med bredden, så feltet ikke blot
           dukker op som en hvid firkant. */}
-      <div className={`flex h-9 items-center rounded-sm transition-colors duration-300 ${
+      <div className={`flex h-${nav?'9':'12'} items-center rounded-sm transition-colors duration-300 ${
           alwaysOpen
             ? "w-full bg-white"
             : "bg-white/0 group-hover:bg-white group-focus-within:bg-white"

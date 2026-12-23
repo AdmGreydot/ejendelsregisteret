@@ -1,5 +1,7 @@
-import { ArrowRight } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { ArrowRight, UserRound } from "lucide-react";
 import Link from "next/link";
+import { SearchBar } from "../SearchBar";
 
 /**
  * Tallene stammer fra DI Byggeris analyse (2026) og er verificeret mod
@@ -26,7 +28,10 @@ const SOURCE_URL =
  * Erhverv frontpage hero: the brand lockup from the private Hero on the
  * left, the business pitch mirrored to the right.
  */
-export function BusinessHero() {
+export async function BusinessHero() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
   return (
     <section className="photo-tools min-h-[60vh] flex flex-col align-center justify-center">
       <div className="mx-auto max-w-6xl px-6 py-8">
@@ -45,22 +50,30 @@ export function BusinessHero() {
               For håndværkere &amp; entreprenører
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link
-                href="/se-hvordan"
-                className="inline-flex h-11 items-center gap-2 rounded-sm bg-orange px-7 text-[16px] font-medium text-white transition-colors hover:bg-orange-dark"
+              {!signedIn ? <Link
+                href="/bliv-medlem"
+                className="inline-flex h-11 items-center gap-2 rounded-sm bg-orange px-8 text-[16px] font-medium text-white transition-colors hover:bg-orange-dark"
               >
-                Se hvordan
-                <ArrowRight className="size-4" strokeWidth={2.5} />
+                Opret konto
+              </Link> :
+              <Link
+                href={`/min-side`}
+                className="inline-flex h-11 items-center gap-2 rounded-sm bg-orange px-8 text-[16px] font-medium text-white transition-colors hover:bg-orange-dark"
+              >
+                <UserRound className="size-4" strokeWidth={1.75} />
+                <span>Min side</span>
               </Link>
+              }
               <Link
                 href="/priser"
                 className="inline-flex h-11 items-center rounded-sm border border-white/40 bg-navy/70 px-7 text-[16px] font-medium text-white transition-colors hover:bg-navy"
               >
-                Se pris for erhverv
+                Se hvordan
+                <ArrowRight className="size-4" strokeWidth={2.5} />
               </Link>
             </div>
           </div>
-
+          
           <div className="lg:text-right">
             <h2 className="font-display text-[46px] leading-[1.1] font-normal text-white">
               Værktøj &amp; udstyr
@@ -69,7 +82,9 @@ export function BusinessHero() {
             </h2>
           </div>
         </div>
-
+        <div className="mt-8">
+            <SearchBar alwaysOpen/>
+          </div>
         <dl className="mt-14 ml-auto flex flex-col gap-6 sm:flex-row sm:gap-8 sm:justify-between">
           {stats.map((stat) => (
             <div key={stat.label}>

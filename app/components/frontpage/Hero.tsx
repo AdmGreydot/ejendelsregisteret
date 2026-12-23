@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { vatLabel, type Plan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
+import { SearchBar } from "../SearchBar";
 
 
 const USPS = [
@@ -68,8 +69,10 @@ export async function Hero({ plan }: { plan: Plan }) {
             <ArrowRight className="size-4" strokeWidth={1.5} />
           </Link>
         </div>
-
-        <p className="mt-8  pt-5 text-[14px] text-white/60">
+        <div className="mt-8 mb-8">
+          <SearchBar alwaysOpen/>
+        </div>
+        {/*<p className="mt-8  pt-5 text-[14px] text-white/60">
           Har du fundet noget?{" "}
           <Link
             href="/find"
@@ -77,7 +80,7 @@ export async function Hero({ plan }: { plan: Plan }) {
           >
             Søg i registeret
           </Link>
-        </p>
+        </p>*/}
       </div>
     </section>
   );
