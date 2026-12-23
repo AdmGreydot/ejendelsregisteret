@@ -32,8 +32,8 @@ const MESSAGES: Record<
   { title: string; body: string; cta: string }
 > = {
   pending_activation: {
-    title: "Betalingen blev ikke gennemført",
-    body: "Din konto er oprettet, men medlemskabet er ikke aktivt endnu. Din gratis ejendel er brugt, så du kan ikke oprette flere, før betalingen er gået igennem.",
+    title: "Tak for din registrering!",
+    body: "Din første ejendel er nu registreret gratis. Vil du registrere flere ejendele? Med et medlemskab kan du samle alle dine ting ét sted.",
     cta: "Gennemfør betaling",
   },
   past_due: {
@@ -133,13 +133,13 @@ export function PaymentNotice({
     <section
       role="alert"
       className={`mb-8 rounded-sm border border-l-4 border-y-line border-r-line p-4 sm:p-5 ${
-        status === null
+        (status === null || status === "pending_activation")
           ? "border-l-green-500 bg-green-50/60"
           : "border-l-amber-400 bg-amber-50/60"
       }`}
     >
       <div className="flex gap-3 sm:gap-4">
-      {status === null ? (
+      {(status === null || status === "pending_activation") ? (
         <CheckCircle2
           className="mt-0.5 size-5 shrink-0 text-green-600"
           strokeWidth={2}
