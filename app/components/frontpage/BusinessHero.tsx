@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { ArrowRight, UserRound } from "lucide-react";
+import { ArrowRight, Image, UserRound } from "lucide-react";
 import Link from "next/link";
 import { SearchBar } from "../SearchBar";
 
@@ -84,6 +84,20 @@ export async function BusinessHero() {
         </div>
         <div className="mt-8">
             <SearchBar alwaysOpen/>
+            <div className="mt-5 flex flex-col items-center gap-3">
+            <span className="text-xs font-medium tracking-[0.15em] text-white/60">
+              ELLER
+            </span>
+
+            <Link
+              href="/find"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-orange"
+            >
+              <Image className="size-4" />
+              Søg med billede
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
           </div>
         <dl className="mt-14 ml-auto flex flex-col gap-6 sm:flex-row sm:gap-8 sm:justify-between">
           {stats.map((stat) => (
