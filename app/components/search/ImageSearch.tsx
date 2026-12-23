@@ -145,7 +145,7 @@ export default function ImageSearch() {
 
   return (
     <div>
-      <div className="my-5.5 flex gap-6">
+      <div className="my-5.5 flex gap-6 max-[400px]:text-center max-[400px]:justify-center">
         <span className="text-sm font-medium tracking-widest text-gray-600">
           ELLER
         </span>
@@ -180,7 +180,7 @@ export default function ImageSearch() {
             Søg med billede
           </button>
 
-          <div className="h-8 w-px shrink-0 bg-line" />
+          <div className="h-8 w-px shrink-0 bg-line max-[400px]:hidden" />
 
           <p className="text-sm text-muted">
             Upload et billede og find lignende genstande.
