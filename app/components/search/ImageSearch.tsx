@@ -144,13 +144,11 @@ export default function ImageSearch() {
   };
 
   return (
-    <div className="mt-6">
-      <div className="my-8 flex items-center gap-6">
-        <div className="h-px flex-1 bg-gray-300" />
+    <div>
+      <div className="my-5.5 flex gap-6">
         <span className="text-sm font-medium tracking-widest text-gray-600">
           ELLER
         </span>
-        <div className="h-px flex-1 bg-gray-300" />
       </div>
 
       <input

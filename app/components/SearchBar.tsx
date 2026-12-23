@@ -54,7 +54,7 @@ export function SearchBar({
 
       {/* Baggrunden toner ind sammen med bredden, så feltet ikke blot
           dukker op som en hvid firkant. */}
-      <div className={`flex h-${nav?'9':'12'} items-center rounded-sm transition-colors duration-300 ${
+      <div className={`flex ${nav?'h-9':'h-12'} items-center rounded-sm transition-colors duration-300 ${
           alwaysOpen
             ? "w-full bg-white"
             : "bg-white/0 group-hover:bg-white group-focus-within:bg-white"

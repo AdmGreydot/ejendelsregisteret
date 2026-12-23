@@ -1,9 +1,10 @@
-import { ArrowRight, UserRound } from "lucide-react";
+import { ArrowRight, UserRound, Image } from "lucide-react";
 import Link from "next/link";
 
 import { vatLabel, type Plan } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { SearchBar } from "../SearchBar";
+
 
 
 const USPS = [
@@ -70,7 +71,22 @@ export async function Hero({ plan }: { plan: Plan }) {
           </Link>
         </div>
         <div className="mt-8 mb-8">
-          <SearchBar alwaysOpen/>
+          <SearchBar alwaysOpen />
+
+          <div className="mt-5 flex flex-col items-center gap-3">
+            <span className="text-xs font-medium tracking-[0.15em] text-white/60">
+              ELLER
+            </span>
+
+            <Link
+              href="/find"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-orange"
+            >
+              <Image className="size-4" />
+              Søg med billede
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
         </div>
         {/*<p className="mt-8  pt-5 text-[14px] text-white/60">
           Har du fundet noget?{" "}
