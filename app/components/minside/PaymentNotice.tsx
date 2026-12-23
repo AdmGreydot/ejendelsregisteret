@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, TriangleAlert } from "lucide-react";
+import { CreditCard, TriangleAlert, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
 import { invokeFunction } from "@/lib/functions";
@@ -55,8 +55,8 @@ const MESSAGES: Record<
   },
   // Only shown once the free item is used — see min-side/page.tsx.
   none: {
-    title: "Din gratis ejendel er brugt",
-    body: "Med en gratis konto kan du registrere én ejendel. Tegn et medlemskab for at registrere resten af dine ting. Den du allerede har registreret, følger med.",
+    title: "Tak for din registrering!",
+    body: "Din første ejendel er nu registreret gratis. Vil du registrere flere ejendele? Med et medlemskab kan du samle alle dine ting ét sted.",
     cta: "Tegn medlemskab",
   },
 };
@@ -132,13 +132,24 @@ export function PaymentNotice({
   return (
     <section
       role="alert"
-      className="mb-8 rounded-sm border border-l-4 border-amber-400 border-y-line border-r-line bg-amber-50/60 p-4 sm:p-5"
+      className={`mb-8 rounded-sm border border-l-4 border-y-line border-r-line p-4 sm:p-5 ${
+        status === null
+          ? "border-l-green-500 bg-green-50/60"
+          : "border-l-amber-400 bg-amber-50/60"
+      }`}
     >
       <div className="flex gap-3 sm:gap-4">
+      {status === null ? (
+        <CheckCircle2
+          className="mt-0.5 size-5 shrink-0 text-green-600"
+          strokeWidth={2}
+        />
+      ) : (
         <TriangleAlert
           className="mt-0.5 size-5 shrink-0 text-amber-600"
           strokeWidth={2}
         />
+      )}
 
         <div className="min-w-0 flex-1">
           <p className="text-[16px] font-bold text-navy">{message.title}</p>

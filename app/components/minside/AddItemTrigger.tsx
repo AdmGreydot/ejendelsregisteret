@@ -29,14 +29,16 @@ export function AddItemTrigger({
   return (
     <div className="flex flex-wrap items-center gap-3 sm:justify-end">
       {atLimit && free && (
-        <span className="w-full text-[13px] leading-relaxed text-muted sm:w-auto">
-          Du har allerede registreret én ejendel gratis. Tegn et medlemskab for at registrere flere.
+        <span className="w-full text-[13px] text-muted sm:w-auto">
+          Din gratis ejendel er brugt &middot; tegn medlemskab for at registrere
+          flere
         </span>
       )}
 
       {atLimit && canAddItems && (
-        <span className="w-full text-[13px] leading-relaxed text-muted sm:w-auto">
-          {itemCount} af {includedItems} ejendele brugt · Tilføj flere med et tilkøb
+        <span className="w-full text-[13px] text-muted sm:w-auto">
+          {itemCount} af {includedItems} brugt &middot; ekstra ejendele koster{" "}
+          {extraItemPrice} kr./md. pr. stk.
         </span>
       )}
 
@@ -46,7 +48,7 @@ export function AddItemTrigger({
         disabled={atLimit || !canAddItems}
         title={
           free && atLimit
-            ? "Du har allerede registreret én ejendel gratis. Tegn et medlemskab for at registrere flere."
+            ? "Din gratis ejendel er brugt. Tegn et medlemskab for at registrere flere."
             : !canAddItems
               ? "Dit medlemskab er ikke aktivt. Gennemfør betalingen for at oprette ejendele."
               : atLimit
