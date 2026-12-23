@@ -447,7 +447,7 @@ export function AddItemDialog({
             <div>
               <span className={labelClass}>Billeder</span>
               <p className="mt-1 text-[14px] leading-relaxed text-body">
-              Brug en neutral baggrund, og tag både oversigtsbilleder og nærbilleder af særlige kendetegn som logoer, mærker, stempler og serienumre. Husk også unikke detaljer, der kan hjælpe med at identificere genstanden.
+              Brug en neutral baggrund, og tag både oversigtsbilleder og nærbilleder af særlige kendetegn som logoer, mærker, stempler og serienumre hvis du har det. Husk også unikke detaljer, der kan hjælpe med at identificere genstanden.
               </p>
               <div className="mt-2">
                 <FileDropzone
